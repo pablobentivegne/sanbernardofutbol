@@ -85,13 +85,19 @@
   }
 
   // Navegador interno de Instagram/Facebook: intentamos salir al navegador del teléfono.
+  var isIG = /Instagram/i.test(ua), isThreads = /Threads|Barcelona/i.test(ua);
   var external;
   if (android) {
     // Abre Chrome (o el navegador por defecto si no hay Chrome).
     external = "intent://" + target.replace(/^https:\/\//, "") +
                "#Intent;scheme=https;S.browser_fallback_url=" + encodeURIComponent(target) + ";end";
+  } else if (ios && isThreads) {
+    external = "barcelona://extbrowser/?url=" + encodeURIComponent(target);
+  } else if (ios && isIG) {
+    // Esquema propio de Instagram: muestra el aviso "abrir fuera de Instagram" y abre Safari.
+    external = "instagram://extbrowser/?url=" + encodeURIComponent(target);
   } else if (ios) {
-    // iOS 17+ abre Safari con este esquema.
+    // Facebook, Messenger y otros: este esquema abre Safari.
     external = "x-safari-" + target;
   } else {
     external = target;
@@ -100,15 +106,15 @@
   openBtn.textContent = ios ? "⚽ Abrir la web en Safari" : android ? "⚽ Abrir la web en Chrome" : "⚽ Abrir la web";
   hint.classList.add("show");
 
-  // En Android el salto a Chrome suele funcionar solo, sin tocar nada.
-  if (android) { setTimeout(function () { location.href = external; }, 300); }
-
-  // Si el esquema no funcionó (sigue visible la página), el segundo toque abre la web acá mismo.
-  var tries = 0;
-  openBtn.addEventListener("click", function (e) {
-    tries++;
-    if (tries > 1) { e.preventDefault(); location.href = target; }
-  });
+  // Intento automático al cargar (si Instagram lo bloquea, queda el botón).
+  if (android) {
+    setTimeout(function () { location.href = external; }, 300);
+  } else if (ios && (isIG || isThreads)) {
+    var m = document.createElement("meta");
+    m.httpEquiv = "refresh";
+    m.content = "0;url=" + external;
+    document.head.appendChild(m);
+  }
 })();
 
 document.getElementById("copy").addEventListener("click", function () {
