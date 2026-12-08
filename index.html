@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>San Bernardo FC · Desde 2007</title>
+<meta name="description" content="La web de San Bernardo: todos los partidos, goles y jugadores desde 2007.">
+<meta property="og:title" content="San Bernardo FC · Desde 2007">
+<meta property="og:description" content="Todos los partidos, goles y jugadores desde 2007.">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230d1b2a'/%3E%3Ctext x='50' y='64' font-family='Arial' font-weight='700' font-size='40' fill='white' text-anchor='middle'%3ESB%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--navy:#0d1b2a;--blue:#1a3a5c;--accent:#e8a020;--muted:#9fb0c3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:linear-gradient(160deg,var(--navy) 0%,var(--blue) 100%);color:#fff;
+       display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+  main{width:100%;max-width:420px}
+  .badge{width:120px;height:120px;margin:0 auto 18px;border-radius:50%;background:var(--navy);
+         border:4px solid #fff;display:flex;align-items:center;justify-content:center;position:relative;
+         box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .badge b{font-size:46px;letter-spacing:-1px}
+  .badge small{position:absolute;bottom:16px;font-size:11px;letter-spacing:2px;color:var(--accent)}
+  h1{font-size:1.7rem;margin-bottom:6px}
+  .sub{color:var(--muted);margin-bottom:26px;line-height:1.4}
+  .btn{display:block;width:100%;padding:18px 20px;border-radius:14px;font-size:1.15rem;font-weight:700;
+       text-decoration:none;margin-bottom:12px;border:0;cursor:pointer}
+  .btn-main{background:var(--accent);color:var(--navy);box-shadow:0 6px 18px rgba(232,160,32,.35)}
+  .btn-alt{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:1rem}
+  .hint{display:none;background:rgba(255,255,255,.08);border-radius:14px;padding:16px;margin-top:10px;
+        text-align:left;font-size:.95rem;line-height:1.5}
+  .hint.show{display:block}
+  .hint strong{color:var(--accent)}
+  .copied{color:var(--accent);font-size:.9rem;min-height:1.2em;margin-top:4px}
+  footer{margin-top:28px;font-size:.8rem;color:var(--muted)}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="badge"><b>SB</b><small>2007</small></div>
+  <h1>San Bernardo FC</h1>
+  <p class="sub">Todos los partidos, goles y jugadores desde 2007.</p>
+
+  <a id="open" class="btn btn-main" href="#">⚽ Abrir la web</a>
+  <button id="copy" class="btn btn-alt" type="button">📋 Copiar el link</button>
+  <div id="copied" class="copied"></div>
+
+  <div id="hint" class="hint">
+    <p><strong>¿No carga?</strong> Instagram a veces no abre la web desde su navegador interno.</p>
+    <p id="hint-ios" style="margin-top:8px">Tocá los <strong>tres puntitos ⋯</strong> arriba a la derecha y elegí <strong>“Abrir en el navegador externo”</strong> (o “Abrir en Safari”).</p>
+    <p id="hint-android" style="margin-top:8px">Tocá los <strong>tres puntitos ⋮</strong> arriba a la derecha y elegí <strong>“Abrir en Chrome”</strong> (o “Abrir en el navegador externo”).</p>
+    <p style="margin-top:8px">También podés copiar el link y pegarlo en tu navegador.</p>
+  </div>
+
+  <footer><a href="https://www.instagram.com/sanbernardofutbol/">@sanbernardofutbol</a></footer>
+</main>
+
+<script>
+(function () {
+  // Única línea a cambiar si alguna vez cambia la implementación de Apps Script:
+  var WEB = "https://script.google.com/macros/s/AKfycbyITcZFaPb4yjY7Xp10-Gs5nmJ22XEq-HiSeZsF90mDT1Q8WTgkz4W9nX2rc9KI_dSi/exec";
+
+  // Pasa a la web los parámetros que traiga el link (ej. ?jugador=Valenti, Guillermo), sin los de tracking.
+  var params = new URLSearchParams(location.search);
+  ["utm_source","utm_medium","utm_content","utm_campaign","fbclid","igshid"].forEach(function (k) { params.delete(k); });
+  var qs = params.toString();
+  var target = WEB + (qs ? "?" + qs : "");
+
+  var ua = navigator.userAgent || "";
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Threads|Line\/|TikTok|musical_ly|Bytedance/i.test(ua);
+  var android = /Android/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  var openBtn = document.getElementById("open");
+  var hint = document.getElementById("hint");
+  document.getElementById(android ? "hint-ios" : "hint-android").style.display = "none";
+
+  if (!inApp) {
+    // Navegador normal: va directo a la web.
+    openBtn.href = target;
+    location.replace(target);
+    return;
+  }
+
+  // Navegador interno de Instagram/Facebook: intentamos salir al navegador del teléfono.
+  var external;
+  if (android) {
+    // Abre Chrome (o el navegador por defecto si no hay Chrome).
+    external = "intent://" + target.replace(/^https:\/\//, "") +
+               "#Intent;scheme=https;S.browser_fallback_url=" + encodeURIComponent(target) + ";end";
+  } else if (ios) {
+    // iOS 17+ abre Safari con este esquema.
+    external = "x-safari-" + target;
+  } else {
+    external = target;
+  }
+  openBtn.href = external;
+  openBtn.textContent = ios ? "⚽ Abrir la web en Safari" : android ? "⚽ Abrir la web en Chrome" : "⚽ Abrir la web";
+  hint.classList.add("show");
+
+  // En Android el salto a Chrome suele funcionar solo, sin tocar nada.
+  if (android) { setTimeout(function () { location.href = external; }, 300); }
+
+  // Si el esquema no funcionó (sigue visible la página), el segundo toque abre la web acá mismo.
+  var tries = 0;
+  openBtn.addEventListener("click", function (e) {
+    tries++;
+    if (tries > 1) { e.preventDefault(); location.href = target; }
+  });
+})();
+
+document.getElementById("copy").addEventListener("click", function () {
+  var link = location.href.split("#")[0];
+  var done = function () { document.getElementById("copied").textContent = "Link copiado. Pegalo en Chrome o Safari."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(done, function () { prompt("Copiá este link:", link); });
+  } else { prompt("Copiá este link:", link); }
+});
+</script>
+</body>
+</html>
